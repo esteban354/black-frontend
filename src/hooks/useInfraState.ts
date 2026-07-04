@@ -1,5 +1,25 @@
 import { useState, useEffect, useRef } from "react";
-import { InfraState } from "../types";
+import { InfraState, Incident } from "../types";
+import { incidentsService, IncidentDto } from "../services/incidentsService";
+
+function mapIncident(dto: IncidentDto): Incident {
+  const statusMap: Record<string, Incident["status"]> = {
+    OPEN: "pending_approval",
+    INVESTIGATING: "mitigating",
+    RESOLVED: "resolved",
+  };
+  return {
+    id: `INC-${dto.id}`,
+    title: dto.alertType,
+    severity: dto.severity.toLowerCase() as Incident["severity"],
+    node: dto.serviceId,
+    status: statusMap[dto.status] || "pending_approval",
+    detectedAt: dto.openedAt,
+    description: dto.message || "No description available",
+    autoResolutionReady: dto.mode === "AUTONOMOUS",
+    suggestedAction: dto.message || "Manual intervention required",
+  };
+}
 
 export function useInfraState() {
   const [state, setState] = useState<InfraState | null>(null);
@@ -10,33 +30,36 @@ export function useInfraState() {
   const mountedRef = useRef(true);
 
   const fetchState = async () => {
-    // TODO: Conectar con el backend real (api-gateway en :8080)
-    // Por ahora se deja un estado vacío para evitar que la app crashee.
-    // Ejemplo: const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/infra`);
-    if (!mountedRef.current) return;
-    setState({
-      healthScore: 0,
-      activeNodes: [],
-      incidents: [],
-      autonomousDecisions: [],
-      recommendations: [],
-    });
-    setError(null);
-    if (mountedRef.current) setLoading(false);
+    try {
+      const incidentDtos = await incidentsService.getAll();
+      if (!mountedRef.current) return;
+      setState({
+        healthScore: 0,
+        activeNodes: [],
+        incidents: incidentDtos.map(mapIncident),
+        autonomousDecisions: [],
+        recommendations: [],
+      });
+      setError(null);
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setError(err instanceof Error ? err.message : "Failed to fetch infrastructure state");
+    } finally {
+      if (mountedRef.current) setLoading(false);
+    }
   };
 
   useEffect(() => {
     mountedRef.current = true;
     fetchState();
 
-    const interval = setInterval(fetchState, 30000);
+    const interval = setInterval(fetchState, 15000);
     return () => {
       mountedRef.current = false;
       clearInterval(interval);
     };
   }, []);
 
-  // Update clock
   useEffect(() => {
     const updateTime = () => {
       const date = new Date();
@@ -48,20 +71,17 @@ export function useInfraState() {
   }, []);
 
   const handleApproveRecommendation = async (id: string) => {
-    // TODO: Conectar con el backend real (api-gateway en :8080)
-    // Ejemplo: POST ${import.meta.env.VITE_API_BASE_URL}/api/infra/approve-recommendation
     console.log("TODO: Approve recommendation", id);
   };
 
   const handleResolveIncident = async (id: string) => {
-    // TODO: Conectar con el backend real (api-gateway en :8080)
-    // Ejemplo: POST ${import.meta.env.VITE_API_BASE_URL}/api/infra/resolve-incident
-    console.log("TODO: Resolve incident", id);
+    const numericId = parseInt(id.replace("INC-", ""), 10);
+    if (isNaN(numericId)) return;
+    await incidentsService.resolve(numericId);
+    await fetchState();
   };
 
   const handleResetSimulation = async () => {
-    // TODO: Conectar con el backend real (api-gateway en :8080)
-    // Ejemplo: POST ${import.meta.env.VITE_API_BASE_URL}/api/infra/reset
     setResetting(true);
     setState({
       healthScore: 0,
@@ -70,6 +90,7 @@ export function useInfraState() {
       autonomousDecisions: [],
       recommendations: [],
     });
+    await fetchState();
     setResetting(false);
   };
 
