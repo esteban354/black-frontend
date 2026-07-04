@@ -23,7 +23,7 @@ export default function Header({ currentTime, activeIncidents }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-1 bg-[#0D0D0D] border border-white/5 rounded-xl p-1 text-xs font-sans font-medium">
+      <div className="flex items-center gap-1 bg-[#0D0D0D] border border-white/5 rounded-xl p-1 text-xs font-sans font-medium flex-wrap">
         <NavLink to="/operations" className={navLinkClass}>
           Operations
         </NavLink>
@@ -43,6 +43,21 @@ export default function Header({ currentTime, activeIncidents }: HeaderProps) {
         </NavLink>
         <NavLink to="/nodes" className={navLinkClass}>
           Nodes Map
+        </NavLink>
+        <NavLink to="/alerts" className={navLinkClass}>
+          Alerts
+        </NavLink>
+        <NavLink to="/metrics" className={navLinkClass}>
+          Metrics
+        </NavLink>
+        <NavLink to="/agents" className={navLinkClass}>
+          Agents
+        </NavLink>
+        <NavLink to="/settings" className={navLinkClass}>
+          Settings
+        </NavLink>
+        <NavLink to="/audit-log" className={navLinkClass}>
+          Audit Log
         </NavLink>
       </div>
 
