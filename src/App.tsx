@@ -4,6 +4,7 @@ import {
   Activity
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { NavLink, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { InfraState } from "./types";
 import CommandPalette from "./components/CommandPalette";
 import IntelligenceCenter from "./components/IntelligenceCenter";
@@ -16,10 +17,10 @@ export default function App() {
   const [state, setState] = useState<InfraState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"operations" | "intelligence" | "incidents" | "nodes">("operations");
   const [currentTime, setCurrentTime] = useState<string>("");
   const [resetting, setResetting] = useState(false);
   const mountedRef = useRef(true);
+  const location = useLocation();
 
   // Fetch initial telemetry state from server
   const fetchState = async () => {
@@ -125,6 +126,9 @@ export default function App() {
 
   const activeIncidents = state.incidents.filter(i => i.status !== "resolved");
 
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-1.5 rounded-lg transition-all duration-200 ${isActive ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`;
+
   return (
     <ErrorBoundary>
     <ToastContainer />
@@ -134,7 +138,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-[#060606]/90 backdrop-blur-md border-b border-white/5 py-4 px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-sans font-semibold tracking-wide text-white">Black</span>
+            <NavLink to="/" className="text-sm font-sans font-semibold tracking-wide text-white">Black</NavLink>
             <span className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-[#A0A0A0]">v4.12</span>
           </div>
           <span className="text-white/20 hidden sm:inline">|</span>
@@ -146,33 +150,26 @@ export default function App() {
 
         {/* Dynamic Contextual Navigation Menu */}
         <div className="flex items-center gap-1 bg-[#0D0D0D] border border-white/5 rounded-xl p-1 text-xs font-sans font-medium">
-          <button
-            onClick={() => setActiveTab("operations")}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-200 ${activeTab === "operations" ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`}
-          >
+          <NavLink to="/operations" className={navLinkClass}>
             Operations
-          </button>
-          <button
-            onClick={() => setActiveTab("intelligence")}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-200 ${activeTab === "intelligence" ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`}
-          >
+          </NavLink>
+          <NavLink to="/intelligence" className={navLinkClass}>
             AI Intelligence
-          </button>
-          <button
-            onClick={() => setActiveTab("incidents")}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-200 relative ${activeTab === "incidents" ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`}
+          </NavLink>
+          <NavLink
+            to="/incidents"
+            className={({ isActive }) =>
+              `px-3 py-1.5 rounded-lg transition-all duration-200 relative ${isActive ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`
+            }
           >
             Incidents
             {activeIncidents.length > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
             )}
-          </button>
-          <button
-            onClick={() => setActiveTab("nodes")}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-200 ${activeTab === "nodes" ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`}
-          >
+          </NavLink>
+          <NavLink to="/nodes" className={navLinkClass}>
             Nodes Map
-          </button>
+          </NavLink>
         </div>
 
         <div className="flex items-center gap-4 text-xs font-mono text-[#6F6F6F] hidden md:flex">
@@ -210,18 +207,17 @@ export default function App() {
           </div>
         </div>
 
-        {/* 3. Render View According to Tab */}
+        {/* 3. Render View According to Route */}
         <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className="space-y-12"
-          >
-            {activeTab === "operations" && (
-              <>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="space-y-12"
+              >
                 {/* Visualizer section */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   {/* Left Column: Intelligence Quickview */}
@@ -301,30 +297,140 @@ export default function App() {
                   incidents={state.incidents} 
                   onResolveIncident={handleResolveIncident}
                 />
-              </>
-            )}
+              </motion.div>
+            } />
+            <Route path="/operations" element={
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="space-y-12"
+              >
+                {/* Visualizer section */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  {/* Left Column: Intelligence Quickview */}
+                  <div className="lg:col-span-2 p-6 bg-[#0D0D0D] border border-white/5 rounded-2xl flex flex-col justify-between min-h-[220px]">
+                    <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
+                      <div className="flex items-center gap-2">
+                        <Activity size={14} className="text-[#A0A0A0]" />
+                        <span className="text-xs font-sans font-medium text-[#A0A0A0]">Cluster Heartbeat Signals</span>
+                      </div>
+                      <span className="text-xs font-sans text-emerald-400">99.99% nominal accuracy</span>
+                    </div>
 
-            {activeTab === "intelligence" && (
-              <IntelligenceCenter 
-                healthScore={state.healthScore} 
-                activeNodes={state.activeNodes}
-                recommendations={state.recommendations}
-                autonomousDecisions={state.autonomousDecisions}
-                onApproveRecommendation={handleApproveRecommendation}
-              />
-            )}
+                    <div className="flex-1 flex items-end justify-between gap-1 h-[100px] select-none">
+                      {[32, 45, 41, 38, 55, 62, 59, 44, 48, 52, 60, 58, 64, 72, 68, 80, 85, 78, 92, 88, 96, 94].map((height, i) => (
+                        <div key={i} className="flex-1 flex flex-col justify-end h-full">
+                          <motion.div 
+                            initial={{ height: 0 }}
+                            animate={{ height: `${height}%` }}
+                            transition={{ duration: 0.8, delay: i * 0.02, ease: "easeOut" }}
+                            className={`w-full rounded-t-sm transition-colors duration-300 ${i === 20 ? 'bg-amber-400' : 'bg-white/10 hover:bg-white/20'}`}
+                          />
+                        </div>
+                      ))}
+                    </div>
 
-            {activeTab === "incidents" && (
-              <IncidentsPanel 
-                incidents={state.incidents} 
-                onResolveIncident={handleResolveIncident}
-              />
-            )}
+                    <div className="flex items-center justify-between text-xs font-sans text-[#6F6F6F] mt-4 border-t border-white/5 pt-3">
+                      <span>US-West (H100 Nodes Pool): 85% Concurrency</span>
+                      <span>15:00 UTC Peak Cycle Window</span>
+                    </div>
+                  </div>
 
-            {activeTab === "nodes" && (
-              <NodeGrid nodes={state.activeNodes} />
-            )}
-          </motion.div>
+                  {/* Right Column: Health gauge & Critical Alerts indicator */}
+                  <div className="p-6 bg-[#0D0D0D] border border-white/5 rounded-2xl flex flex-col justify-between min-h-[220px]">
+                    <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                      <span className="text-xs font-sans font-medium text-[#A0A0A0]">Anomaly Detection</span>
+                      <span className="text-xs font-sans text-[#6F6F6F]">Real-time Guard</span>
+                    </div>
+
+                    <div className="my-4 text-center">
+                      <span className="text-4xl font-sans font-light text-white tracking-tight">
+                        {activeIncidents.length}
+                      </span>
+                      <p className="text-xs font-sans text-[#6F6F6F] mt-1">Active system alerts detected</p>
+                    </div>
+
+                    <div className="space-y-2">
+                      {activeIncidents.length > 0 ? (
+                        <div className="flex items-center gap-2 p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-400 font-sans font-medium">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                          <span>Requires container rollover (INC-8842)</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-400 font-sans font-medium">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          <span>No anomalous behaviors isolated</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Intelligence Center Module */}
+                <IntelligenceCenter 
+                  healthScore={state.healthScore} 
+                  activeNodes={state.activeNodes}
+                  recommendations={state.recommendations}
+                  autonomousDecisions={state.autonomousDecisions}
+                  onApproveRecommendation={handleApproveRecommendation}
+                />
+
+                {/* Infrastructure Node Operations Grid */}
+                <NodeGrid nodes={state.activeNodes} />
+
+                {/* Incidents Outage Panel */}
+                <IncidentsPanel 
+                  incidents={state.incidents} 
+                  onResolveIncident={handleResolveIncident}
+                />
+              </motion.div>
+            } />
+            <Route path="/intelligence" element={
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="space-y-12"
+              >
+                <IntelligenceCenter 
+                  healthScore={state.healthScore} 
+                  activeNodes={state.activeNodes}
+                  recommendations={state.recommendations}
+                  autonomousDecisions={state.autonomousDecisions}
+                  onApproveRecommendation={handleApproveRecommendation}
+                />
+              </motion.div>
+            } />
+            <Route path="/incidents" element={
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="space-y-12"
+              >
+                <IncidentsPanel 
+                  incidents={state.incidents} 
+                  onResolveIncident={handleResolveIncident}
+                />
+              </motion.div>
+            } />
+            <Route path="/nodes" element={
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="space-y-12"
+              >
+                <NodeGrid nodes={state.activeNodes} />
+              </motion.div>
+            } />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </AnimatePresence>
 
       </main>
