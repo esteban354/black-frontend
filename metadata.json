@@ -1,0 +1,6 @@
+{
+  "name": "BLACK",
+  "description": "A premium operating system and operations platform for autonomous AI infrastructure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
