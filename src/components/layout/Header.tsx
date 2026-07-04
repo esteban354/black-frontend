@@ -1,91 +1,69 @@
-import { Search, Bell, ChevronDown, Circle, Shield, Activity } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
-export function Header() {
+interface HeaderProps {
+  currentTime: string;
+  activeIncidents: number;
+}
+
+export default function Header({ currentTime, activeIncidents }: HeaderProps) {
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-1.5 rounded-lg transition-all duration-200 ${isActive ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`;
+
   return (
-    <header
-      className="h-14 flex items-center gap-4 px-6 border-b flex-shrink-0"
-      style={{ background: "#0B1120", borderColor: "#1E293B" }}
-    >
-      {/* Search */}
-      <div className="flex-1 max-w-md relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#475569" }} />
-        <input
-          type="text"
-          placeholder="Search services, incidents, logs..."
-          className="w-full pl-9 pr-10 py-1.5 rounded-lg text-sm border focus:outline-none transition-colors"
-          style={{
-            background: "#1E293B",
-            color: "#F8FAFC",
-            borderColor: "#334155",
-            caretColor: "#3B82F6",
-          }}
-          onFocus={(e) => (e.target.style.borderColor = "#3B82F6")}
-          onBlur={(e) => (e.target.style.borderColor = "#334155")}
-        />
-        <kbd
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] rounded px-1 py-0.5"
-          style={{ color: "#475569", border: "1px solid #334155" }}
-        >
-          ⌘K
-        </kbd>
+    <header className="sticky top-0 z-30 bg-[#060606]/90 backdrop-blur-md border-b border-white/5 py-4 px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <NavLink to="/" className="text-sm font-sans font-semibold tracking-wide text-white">Black</NavLink>
+          <span className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-[#A0A0A0]">v4.12</span>
+        </div>
+        <span className="text-white/20 hidden sm:inline">|</span>
+        <div className="flex items-center gap-2 text-xs font-sans text-[#6F6F6F]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Clusters Nominal</span>
+        </div>
       </div>
 
-      {/* System Status */}
-      <div
-        className="hidden md:flex items-center gap-2 rounded-lg px-3 py-1.5 border"
-        style={{ background: "rgba(34,197,94,0.05)", borderColor: "rgba(34,197,94,0.2)" }}
-      >
-        <Activity className="w-3.5 h-3.5" style={{ color: "#22C55E" }} />
-        <span className="text-xs font-medium" style={{ color: "#22C55E" }}>
-          All Systems Operational
-        </span>
-        <Circle className="w-1.5 h-1.5 fill-current" style={{ color: "#22C55E" }} />
+      <div className="flex items-center gap-1 bg-[#0D0D0D] border border-white/5 rounded-xl p-1 text-xs font-sans font-medium flex-wrap">
+        <NavLink to="/operations" className={navLinkClass}>
+          Operations
+        </NavLink>
+        <NavLink to="/intelligence" className={navLinkClass}>
+          AI Intelligence
+        </NavLink>
+        <NavLink
+          to="/incidents"
+          className={({ isActive }) =>
+            `px-3 py-1.5 rounded-lg transition-all duration-200 relative ${isActive ? 'bg-[#181818] text-white border border-white/5' : 'text-[#6F6F6F] hover:text-white'}`
+          }
+        >
+          Incidents
+          {activeIncidents > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
+          )}
+        </NavLink>
+        <NavLink to="/nodes" className={navLinkClass}>
+          Nodes Map
+        </NavLink>
+        <NavLink to="/alerts" className={navLinkClass}>
+          Alerts
+        </NavLink>
+        <NavLink to="/metrics" className={navLinkClass}>
+          Metrics
+        </NavLink>
+        <NavLink to="/agents" className={navLinkClass}>
+          Agents
+        </NavLink>
+        <NavLink to="/settings" className={navLinkClass}>
+          Settings
+        </NavLink>
+        <NavLink to="/audit-log" className={navLinkClass}>
+          Audit Log
+        </NavLink>
       </div>
 
-      {/* Org Selector */}
-      <button
-        className="hidden lg:flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm border hover:opacity-90 transition-opacity"
-        style={{ background: "#1E293B", borderColor: "#334155", color: "#F8FAFC" }}
-      >
-        <Shield className="w-3.5 h-3.5" style={{ color: "#3B82F6" }} />
-        <span>Eluxar Corp</span>
-        <ChevronDown className="w-3 h-3" style={{ color: "#94A3B8" }} />
-      </button>
-
-      {/* Notifications */}
-      <button
-        className="relative w-9 h-9 rounded-lg flex items-center justify-center border hover:opacity-90 transition-opacity"
-        style={{ background: "#1E293B", borderColor: "#334155" }}
-      >
-        <Bell className="w-4 h-4" style={{ color: "#94A3B8" }} />
-        <span
-          className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] text-white flex items-center justify-center font-bold"
-          style={{ background: "#EF4444" }}
-        >
-          3
-        </span>
-      </button>
-
-      {/* User */}
-      <button
-        className="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-[#1E293B] transition-colors"
-      >
-        <div
-          className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
-          style={{ background: "linear-gradient(135deg, #3B82F6 0%, #7C3AED 100%)" }}
-        >
-          JD
-        </div>
-        <div className="hidden lg:block text-left">
-          <div className="text-xs font-medium" style={{ color: "#F8FAFC" }}>
-            John Doe
-          </div>
-          <div className="text-[10px]" style={{ color: "#94A3B8" }}>
-            SRE Lead
-          </div>
-        </div>
-        <ChevronDown className="w-3 h-3 hidden lg:block" style={{ color: "#94A3B8" }} />
-      </button>
+      <div className="flex items-center gap-4 text-xs font-mono text-[#6F6F6F] hidden md:flex">
+        <span>{currentTime}</span>
+      </div>
     </header>
   );
 }
