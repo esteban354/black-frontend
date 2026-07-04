@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { Sparkles, Check, TrendingUp, Database } from "lucide-react";
-import { AIRecommendation, AutonomousDecision, ServerNode } from "../types";
+import { AIRecommendation, AutonomousDecision, ServerNode } from "../../types";
 import { motion, AnimatePresence } from "motion/react";
 
 interface IntelligenceCenterProps {
@@ -45,9 +45,7 @@ export default function IntelligenceCenter({
 
   return (
     <div className="space-y-8" id="intelligence-center-container">
-      {/* Infrastructure Core Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Core System Health */}
         <div className="p-6 bg-[#0D0D0D] border border-white/5 rounded-2xl flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-sans font-medium text-[#A0A0A0]">System Health</span>
@@ -58,7 +56,7 @@ export default function IntelligenceCenter({
             <p className="text-xs text-[#6F6F6F] mt-1.5 font-sans leading-relaxed">System operates with nominal scheduling balance.</p>
           </div>
           <div className="w-full bg-[#131313] h-1 rounded-full overflow-hidden">
-            <motion.div 
+            <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${healthScore}%` }}
               transition={{ duration: 1, ease: "easeOut" }}
@@ -67,7 +65,6 @@ export default function IntelligenceCenter({
           </div>
         </div>
 
-        {/* AI Agent Concurrency */}
         <div className="p-6 bg-[#0D0D0D] border border-white/5 rounded-2xl flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-sans font-medium text-[#A0A0A0]">Response Time</span>
@@ -83,7 +80,6 @@ export default function IntelligenceCenter({
           </div>
         </div>
 
-        {/* Autonomous Integrity Coefficient */}
         <div className="p-6 bg-[#0D0D0D] border border-white/5 rounded-2xl flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-sans font-medium text-[#A0A0A0]">Infrastructure Health</span>
@@ -100,10 +96,7 @@ export default function IntelligenceCenter({
         </div>
       </div>
 
-      {/* Main Intelligent Decisions & Approvals Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Side: Pending Recommendations (Requires Operator Authorization) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -116,7 +109,7 @@ export default function IntelligenceCenter({
           <div className="space-y-4">
             <AnimatePresence mode="popLayout">
               {recommendations.length === 0 ? (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="p-8 text-center bg-[#0D0D0D] border border-white/5 border-dashed rounded-2xl flex flex-col items-center justify-center gap-2"
@@ -175,7 +168,7 @@ export default function IntelligenceCenter({
                           >
                             <h4 className="text-xs font-sans font-medium text-[#A0A0A0] mb-1.5">AI Analytical Reasoning</h4>
                             <p className="text-xs text-[#A0A0A0] leading-relaxed font-sans">{rec.details}</p>
-                            
+
                             <div className="mt-3 p-3 bg-black/40 border border-white/5 rounded-lg flex items-center justify-between text-[10px] font-sans text-[#6F6F6F]">
                               <span>Security Impact: Checked via Autonomous Sandbox</span>
                               <span>No downtime scheduled</span>
@@ -191,7 +184,6 @@ export default function IntelligenceCenter({
           </div>
         </div>
 
-        {/* Right Side: Running Autonomous Decisions Log (Immutable Ledger) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -205,18 +197,17 @@ export default function IntelligenceCenter({
             <div className="space-y-4">
               {autonomousDecisions.map((decision) => (
                 <div key={decision.id} className="relative pl-4 border-l border-white/5 space-y-1 group">
-                  {/* Timeline point */}
                   <div className="absolute left-[-3px] top-1.5 w-1.5 h-1.5 rounded-full bg-[#6F6F6F] group-hover:bg-purple-400 transition-colors" />
-                  
+
                   <div className="flex items-center justify-between text-[10px] font-mono">
                     <span className="text-white/80 font-medium">{decision.id}</span>
                     <span className="text-[#6F6F6F] font-sans">{decision.timestamp}</span>
                   </div>
-                  
+
                   <p className="text-xs text-[#A0A0A0] font-sans">
                     {decision.action}
                   </p>
-                  
+
                   <div className="text-[10px] font-sans text-[#6F6F6F] leading-tight flex items-center gap-1.5">
                     <span className="text-purple-400 font-medium">Trigger:</span>
                     <span>{decision.trigger}</span>
@@ -226,7 +217,6 @@ export default function IntelligenceCenter({
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

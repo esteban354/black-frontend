@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ShieldAlert, Sparkles, Check, ChevronDown, Play, Terminal, AlertTriangle, RefreshCcw } from "lucide-react";
-import { Incident } from "../types";
+import { Incident } from "../../types";
 import { motion, AnimatePresence } from "motion/react";
 
 interface IncidentsPanelProps {
@@ -43,7 +43,7 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
 
     await sleep(800);
     setExecutionLogs((prev) => [...prev, "[AUTONOMOUS] Verifying system container signature...", "[AUTONOMOUS] Isolating node socket..."]);
-    
+
     await sleep(800);
     setExecutionLogs((prev) => [...prev, "[PLAYBOOK] Swapping thread pools and recycling processes...", "[PLAYBOOK] Verifying active telemetry ping..."]);
 
@@ -91,12 +91,11 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
           incidents.filter((i) => i.status !== "resolved").map((incident) => {
             const isExpanded = expandedId === incident.id;
             return (
-              <div 
-                key={incident.id} 
+              <div
+                key={incident.id}
                 className={`bg-[#0D0D0D] border ${isExpanded ? 'border-purple-500/30' : 'border-white/5 hover:border-white/10'} rounded-2xl overflow-hidden transition-all duration-300`}
               >
-                {/* Incident Main Row */}
-                <div 
+                <div
                    onClick={() => handleExpand(incident)}
                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer select-none"
                 >
@@ -107,8 +106,7 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-mono text-purple-400 font-medium">{incident.id}</span>
-                        <span className="text-[10px] font-sans text-[#6F6F6F]">•</span>
-                        <span className="text-[10px] font-mono text-[#6F6F6F]">{incident.node}</span>
+                        <span className="text-[10px] font-sans text-[#6F6F6F]">{incident.node}</span>
                         <span className={`px-1.5 py-0.5 border rounded text-[10px] font-sans font-medium uppercase ${getSeverityStyles(incident.severity)}`}>
                           {incident.severity}
                         </span>
@@ -135,7 +133,6 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                   </div>
                 </div>
 
-                {/* Incident Expanded Panel */}
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
@@ -146,20 +143,18 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                     >
                       <div className="p-6 space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Left Column: Description */}
                           <div className="space-y-4">
                             <div>
                               <h4 className="text-xs font-sans font-medium text-[#6F6F6F] mb-1.5">Incident Telemetry Context</h4>
                               <p className="text-xs text-[#A0A0A0] leading-relaxed font-sans">{incident.description}</p>
                             </div>
-                            
+
                             <div className="p-4 bg-[#131313] border border-white/5 rounded-xl">
                               <span className="text-[10px] font-sans font-medium text-[#6F6F6F] block mb-1.5">Mitigation Proposal</span>
                               <p className="text-xs font-sans text-white/90 leading-relaxed">{incident.suggestedAction}</p>
                             </div>
                           </div>
 
-                          {/* Right Column: AI Playbook Dashboard */}
                           <div className="space-y-4">
                             {incident.autoResolutionReady ? (
                               <div className="space-y-3">
@@ -179,12 +174,10 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                                 ) : (
                                   playbook && (
                                     <div className="space-y-4">
-                                      {/* Playbook Shell Block */}
                                       <div className="p-4 bg-black border border-white/5 rounded-xl max-h-[180px] overflow-y-auto text-xs font-mono text-white/95 leading-relaxed whitespace-pre-wrap">
                                         {playbook}
                                       </div>
 
-                                      {/* Trigger executable button */}
                                       <button
                                         onClick={() => handleExecuteMitigation(incident)}
                                         disabled={isExecuting}
@@ -196,7 +189,6 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                                   )
                                 )}
 
-                                {/* Live Terminal execution logs console */}
                                 {executionLogs.length > 0 && (
                                   <div className="p-4 bg-black border border-white/5 rounded-xl space-y-1.5 font-mono text-[10px] leading-relaxed">
                                     <div className="flex items-center gap-2 border-b border-white/5 pb-1.5 mb-1.5 text-[#6F6F6F]">
@@ -204,8 +196,8 @@ export default function IncidentsPanel({ incidents, onResolveIncident }: Inciden
                                       <span>Playbook Container Console</span>
                                     </div>
                                     {executionLogs.map((log, index) => (
-                                      <div 
-                                        key={index} 
+                                      <div
+                                        key={index}
                                         className={
                                           log.includes("[SUCCESS]") ? "text-emerald-400" :
                                           log.includes("[AUTONOMOUS]") ? "text-purple-400" :

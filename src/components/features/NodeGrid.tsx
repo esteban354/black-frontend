@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Server, Activity, Sparkles, X } from "lucide-react";
-import { ServerNode } from "../types";
+import { ServerNode } from "../../types";
 import { motion, AnimatePresence } from "motion/react";
 
 interface NodeGridProps {
@@ -96,11 +96,9 @@ export default function NodeGrid({ nodes }: NodeGridProps) {
         ))}
       </div>
 
-      {/* Slide-out Diagnostic Analytics Drawer */}
       <AnimatePresence>
         {selectedNode && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -109,7 +107,6 @@ export default function NodeGrid({ nodes }: NodeGridProps) {
               className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm"
             />
             <div className="fixed inset-y-0 right-0 z-40 w-full max-w-xl bg-[#080808] border-l border-white/5 shadow-2xl flex flex-col">
-            {/* Drawer Header */}
             <div className="p-6 border-b border-white/5 flex items-center justify-between bg-[#0C0C0C]">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-[#131313] border border-white/5 rounded-xl">
@@ -128,9 +125,7 @@ export default function NodeGrid({ nodes }: NodeGridProps) {
               </button>
             </div>
 
-            {/* Drawer Content */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* Telemetry specs */}
               <div className="grid grid-cols-3 gap-4 p-4 bg-[#0D0D0D] border border-white/5 rounded-xl text-center">
                 <div>
                   <span className="text-[10px] font-sans text-[#6F6F6F] font-medium uppercase tracking-wider block mb-0.5">Status</span>
@@ -146,7 +141,6 @@ export default function NodeGrid({ nodes }: NodeGridProps) {
                 </div>
               </div>
 
-              {/* Core AI Diagnostics Logs */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -175,7 +169,6 @@ export default function NodeGrid({ nodes }: NodeGridProps) {
               </div>
             </div>
 
-            {/* Drawer Footer */}
             <div className="p-6 border-t border-white/5 bg-[#0C0C0C] flex items-center justify-between text-xs font-sans text-[#6F6F6F]">
               <span>Ledger Sequence: Sec-0491-01</span>
               <span>Operator console online</span>

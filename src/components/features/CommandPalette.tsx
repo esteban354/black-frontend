@@ -66,8 +66,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
 
   return (
     <>
-      {/* Search trigger button in the main layout */}
-      <div 
+      <div
         onClick={() => setIsOpen(true)}
         className="flex items-center justify-between w-full max-w-lg px-4 py-3 bg-[#0D0D0D] border border-white/5 hover:border-white/10 rounded-xl cursor-pointer transition-all duration-300 group"
         id="command-bar-trigger"
@@ -86,8 +85,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
       <AnimatePresence>
         {isOpen && (
           <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4">
-            {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -95,8 +93,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
               className="absolute inset-0 bg-black/80 backdrop-blur-sm"
             />
 
-            {/* Panel */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.98, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: -10 }}
@@ -106,7 +103,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
             >
               <form onSubmit={handleSubmit} className="flex items-center border-b border-white/5 px-4">
                 <Search size={18} className="text-[#6F6F6F]" />
-                <input 
+                <input
                   ref={inputRef}
                   type="text"
                   value={query}
@@ -114,7 +111,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
                   placeholder="Type a systems query or run an autonomous command (e.g. /rebalance)..."
                   className="w-full px-3 py-4 bg-transparent text-white font-sans text-sm focus:outline-none placeholder-[#6F6F6F]"
                 />
-                <button 
+                <button
                   type="submit"
                   disabled={isSubmitting || !query.trim()}
                   className="px-3 py-1 bg-[#131313] hover:bg-[#181818] border border-white/5 rounded-lg text-[10px] text-white/80 font-mono disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
@@ -124,13 +121,12 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
               </form>
 
               <div className="p-4 max-h-[60vh] overflow-y-auto space-y-4">
-                {/* Preset Commands */}
                 {!result && !isSubmitting && (
                   <div>
                     <h3 className="text-xs font-sans font-medium tracking-tight text-[#A0A0A0] mb-2.5">Preset Actions & Core Diagnostics</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {presets.map((preset, index) => (
-                        <div 
+                        <div
                           key={index}
                           onClick={() => selectPreset(preset.cmd)}
                           className="flex items-center justify-between p-3 bg-[#131313] hover:bg-[#181818] border border-white/5 rounded-xl cursor-pointer group transition-all duration-200"
@@ -146,21 +142,20 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
                   </div>
                 )}
 
-                {/* Loading state */}
                 {isSubmitting && (
                   <div className="py-12 flex flex-col items-center justify-center gap-4">
                     <div className="flex items-center gap-1">
-                      <motion.div 
+                      <motion.div
                         animate={{ scale: [0.8, 1.2, 0.8] }}
                         transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
                         className="w-2 h-2 rounded-full bg-purple-400"
                       />
-                      <motion.div 
+                      <motion.div
                         animate={{ scale: [0.8, 1.2, 0.8] }}
                         transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut", delay: 0.2 }}
                         className="w-2 h-2 rounded-full bg-purple-400"
                       />
-                      <motion.div 
+                      <motion.div
                         animate={{ scale: [0.8, 1.2, 0.8] }}
                         transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut", delay: 0.4 }}
                         className="w-2 h-2 rounded-full bg-purple-400"
@@ -170,7 +165,6 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
                   </div>
                 )}
 
-                {/* Results Screen */}
                 {result && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-white/5 pb-2">
@@ -189,7 +183,7 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
                     </div>
 
                     <div className="flex justify-end pt-2">
-                      <button 
+                      <button
                         type="button"
                         onClick={() => { setResult(null); setQuery(""); }}
                         className="text-[10px] font-mono text-[#6F6F6F] hover:text-white underline decoration-dotted transition-colors"
@@ -201,7 +195,6 @@ export default function CommandPalette({ onRefresh }: CommandPaletteProps) {
                 )}
               </div>
 
-              {/* Console status footer */}
               <div className="flex items-center justify-between px-4 py-2.5 bg-[#0A0A0A] border-t border-white/5 text-[10px] font-sans text-[#6F6F6F]">
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
