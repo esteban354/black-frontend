@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BarChart3, Activity } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { BarChart3, Activity, RefreshCcw } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 interface MetricPoint {
@@ -30,7 +30,53 @@ const timeRanges = ["1h", "6h", "24h", "7d"];
 export default function MetricsPage() {
   const [selectedService, setSelectedService] = useState(services[0]);
   const [selectedRange, setSelectedRange] = useState("24h");
-  const [data] = useState(generateMockData);
+  const [data, setData] = useState<MetricPoint[]>(() => generateMockData());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  const fetchMetrics = async () => {
+    /* GET /api/v1/metrics no está implementado en el backend.
+       Solo existe POST para ingesta. Se mantiene mock data mientras
+       tanto y se refresca periódicamente para simular datos en vivo. */
+    setLoading(true);
+    try {
+      await new Promise((r) => setTimeout(r, 300));
+      if (!mountedRef.current) return;
+      setData(generateMockData());
+      setError(null);
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setError(err instanceof Error ? err.message : "Failed to fetch metrics");
+    } finally {
+      if (mountedRef.current) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    fetchMetrics();
+
+    const interval = setInterval(fetchMetrics, 30000);
+    return () => {
+      mountedRef.current = false;
+      clearInterval(interval);
+    };
+  }, [selectedService, selectedRange]);
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
+        <p className="text-xs font-sans text-red-400">{error}</p>
+        <button
+          onClick={fetchMetrics}
+          className="px-3 py-1.5 bg-[#131313] border border-white/5 rounded-lg text-xs font-sans text-white hover:bg-[#181818] transition-all"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -38,6 +84,7 @@ export default function MetricsPage() {
         <div className="flex items-center gap-2">
           <BarChart3 size={14} className="text-[#A0A0A0]" />
           <h2 className="text-xs font-sans font-medium text-[#A0A0A0]">Metrics</h2>
+          {loading && <RefreshCcw size={12} className="text-[#6F6F6F] animate-spin" />}
         </div>
         <div className="flex items-center gap-3">
           <select
